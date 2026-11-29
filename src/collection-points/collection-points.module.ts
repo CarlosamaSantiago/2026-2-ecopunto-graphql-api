@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from '../auth/auth.module.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
 import { RewardsModule } from '../rewards/rewards.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { WasteCategoriesModule } from '../waste-categories/waste-categories.module.js';
@@ -16,6 +17,7 @@ import { DropOff } from './entities/drop-off.entity.js';
     UsersModule,
     WasteCategoriesModule,
     RewardsModule,
+    NotificationsModule,
   ],
   providers: [CollectionPointsResolver, CollectionPointsService],
   exports: [CollectionPointsService, TypeOrmModule],
