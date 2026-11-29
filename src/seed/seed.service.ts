@@ -2,9 +2,17 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import bcrypt from 'bcryptjs';
 import { DataSource, EntityManager } from 'typeorm';
+import { Address } from '../addresses/entities/address.entity.js';
+import { CollectionPoint } from '../collection-points/entities/collection-point.entity.js';
 import { User } from '../users/entities/user.entity.js';
 import { WasteCategory } from '../waste-categories/entities/waste-category.entity.js';
-import { SEED_PASSWORD, seedCategories, seedUsers } from './data/seed.data.js';
+import {
+  SEED_PASSWORD,
+  seedCamilaAddresses,
+  seedCategories,
+  seedCollectionPoints,
+  seedUsers,
+} from './data/seed.data.js';
 
 /**
  * 👤 Dueño: Santiago (cada quien agrega el seed de SUS módulos).
@@ -21,10 +29,12 @@ export class SeedService {
   async run() {
     await this.dataSource.transaction(async (manager) => {
       await this.truncateAll(manager);
-      await this.seedUsers(manager); // retorna User[] (úsenlo para relaciones)
-      await this.seedCategories(manager); // retorna WasteCategory[]
+      const users = await this.seedUsers(manager);
+      const categories = await this.seedCategories(manager);
 
-      // TODO(Joshua): const categories = ...; await this.seedCollectionPoints(manager, categories, users)
+      // ANTES de los datos demo de pickups: usan la dirección de Camila
+      await this.seedCollectionPoints(manager, categories, users);
+      await this.seedAddresses(manager, users);
       // TODO(María José): await this.seedRewards(manager) + pickups/notificaciones demo
     });
 
@@ -59,5 +69,34 @@ export class SeedService {
       manager.create(WasteCategory, c),
     );
     return manager.save(categories);
+  }
+
+  // ---------- 👤 Joshua: puntos de recolección y direcciones ----------
+
+  private seedCollectionPoints(
+    manager: EntityManager,
+    categories: WasteCategory[],
+    users: User[],
+  ) {
+    const points = seedCollectionPoints.map(
+      ({ categories: slugs, operatorEmail, ...data }) =>
+        manager.create(CollectionPoint, {
+          ...data,
+          categories: categories.filter((c) => slugs.includes(c.slug)),
+          operator: operatorEmail
+            ? users.find((u) => u.email === operatorEmail)
+            : null,
+        }),
+    );
+    return manager.save(points);
+  }
+
+  private seedAddresses(manager: EntityManager, users: User[]) {
+    const camila = users.find((u) => u.email === 'camila@ecopunto.co')!;
+    return manager.save(
+      seedCamilaAddresses.map((a) =>
+        manager.create(Address, { ...a, user: camila }),
+      ),
+    );
   }
 }
