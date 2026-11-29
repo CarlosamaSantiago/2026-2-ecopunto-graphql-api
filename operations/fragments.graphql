@@ -63,12 +63,28 @@ fragment PointDetail on CollectionPoint {
   }
 }
 
+fragment DropOffFields on DropOff {
+  id
+  quantity
+  pointsAwarded
+  createdAt
+  category {
+    ...CategoryFields
+  }
+  point {
+    id
+    name
+  }
+}
+
 fragment AddressFields on Address {
   id
   label
   line
   neighborhood
   city
+  latitude
+  longitude
   isDefault
 }
 

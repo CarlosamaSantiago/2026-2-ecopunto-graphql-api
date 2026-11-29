@@ -350,6 +350,126 @@
           }
         },
         {
+          "name": "Category",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Category($term: String!) {\n  wasteCategory(term: $term) {\n    ...CategoryFields\n  }\n}\n\nfragment CategoryFields on WasteCategory {\n  id\n  slug\n  name\n  description\n  icon\n  pointsReward\n}",
+                "variables": "{\n  \"term\": \"aceite\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "CreateCategory",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation CreateCategory($categoryInput: CreateWasteCategoryInput!) {\n  createWasteCategory(input: $categoryInput) {\n    ...CategoryFields\n  }\n}\n\nfragment CategoryFields on WasteCategory {\n  id\n  slug\n  name\n  description\n  icon\n  pointsReward\n}",
+                "variables": "{\n  \"categoryInput\": {\n    \"slug\": \"vidrio\",\n    \"name\": \"Vidrio\",\n    \"description\": \"Botellas y frascos\",\n    \"deliveryInstructions\": \"Limpios y sin tapa\",\n    \"icon\": \"wine\",\n    \"pointsReward\": 20\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "UpdateCategory",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation UpdateCategory($categoryId: ID!, $updateCategoryInput: UpdateWasteCategoryInput!) {\n  updateWasteCategory(id: $categoryId, input: $updateCategoryInput) {\n    ...CategoryFields\n  }\n}\n\nfragment CategoryFields on WasteCategory {\n  id\n  slug\n  name\n  description\n  icon\n  pointsReward\n}",
+                "variables": "{\n  \"categoryId\": \"<uuid de una categoría>\",\n  \"updateCategoryInput\": {\n    \"pointsReward\": 25\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "RemoveCategory",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation RemoveCategory($categoryId: ID!) {\n  removeWasteCategory(id: $categoryId) {\n    id\n    isActive\n  }\n}",
+                "variables": "{\n  \"categoryId\": \"<uuid de una categoría>\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          }
+        },
+        {
           "name": "NearbyPoints",
           "request": {
             "method": "POST",
@@ -368,7 +488,7 @@
               "mode": "graphql",
               "graphql": {
                 "query": "query NearbyPoints($nearbyInput: NearbyPointsInput!) {\n  nearbyCollectionPoints(input: $nearbyInput) {\n    distanceKm\n    isOpenNow\n    point {\n      ...PointCard\n    }\n  }\n}\n\nfragment PointCard on CollectionPoint {\n  id\n  name\n  address\n  neighborhood\n  latitude\n  longitude\n  isVerified\n  categories {\n    ...CategoryFields\n  }\n}\n\nfragment CategoryFields on WasteCategory {\n  id\n  slug\n  name\n  description\n  icon\n  pointsReward\n}",
-                "variables": "{\n  \"nearbyInput\": {\n    \"lat\": 3.4516,\n    \"lng\": -76.532,\n    \"category\": \"aceite\"\n  }\n}"
+                "variables": "{\n  \"nearbyInput\": {\n    \"lat\": 3.3921,\n    \"lng\": -76.5458,\n    \"category\": \"aceite\",\n    \"radiusKm\": 5,\n    \"limit\": 5\n  }\n}"
               }
             },
             "url": {
@@ -398,7 +518,7 @@
               "mode": "graphql",
               "graphql": {
                 "query": "query Points($pointsFilter: CollectionPointsFilterInput, $pagination: PaginationInput) {\n  collectionPoints(filter: $pointsFilter, pagination: $pagination) {\n    data {\n      ...PointCard\n    }\n    meta {\n      ...PageMetaFields\n    }\n  }\n}\n\nfragment PointCard on CollectionPoint {\n  id\n  name\n  address\n  neighborhood\n  latitude\n  longitude\n  isVerified\n  categories {\n    ...CategoryFields\n  }\n}\n\nfragment CategoryFields on WasteCategory {\n  id\n  slug\n  name\n  description\n  icon\n  pointsReward\n}\n\nfragment PageMetaFields on PageMeta {\n  total\n  page\n  limit\n  totalPages\n}",
-                "variables": "{\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 10\n  }\n}"
+                "variables": "{\n  \"pointsFilter\": {\n    \"category\": \"pilas\",\n    \"verified\": true\n  },\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 10\n  }\n}"
               }
             },
             "url": {
@@ -428,7 +548,157 @@
               "mode": "graphql",
               "graphql": {
                 "query": "query Point($pointId: ID!) {\n  collectionPoint(id: $pointId) {\n    ...PointDetail\n  }\n}\n\nfragment PointDetail on CollectionPoint {\n  ...PointCard\n  description\n  city\n  phone\n  openingHours {\n    day\n    opens\n    closes\n  }\n}\n\nfragment PointCard on CollectionPoint {\n  id\n  name\n  address\n  neighborhood\n  latitude\n  longitude\n  isVerified\n  categories {\n    ...CategoryFields\n  }\n}\n\nfragment CategoryFields on WasteCategory {\n  id\n  slug\n  name\n  description\n  icon\n  pointsReward\n}",
-                "variables": "{}"
+                "variables": "{\n  \"pointId\": \"<uuid de un punto>\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "CreatePoint",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation CreatePoint($pointInput: CreateCollectionPointInput!) {\n  createCollectionPoint(input: $pointInput) {\n    ...PointDetail\n  }\n}\n\nfragment PointDetail on CollectionPoint {\n  ...PointCard\n  description\n  city\n  phone\n  openingHours {\n    day\n    opens\n    closes\n  }\n}\n\nfragment PointCard on CollectionPoint {\n  id\n  name\n  address\n  neighborhood\n  latitude\n  longitude\n  isVerified\n  categories {\n    ...CategoryFields\n  }\n}\n\nfragment CategoryFields on WasteCategory {\n  id\n  slug\n  name\n  description\n  icon\n  pointsReward\n}",
+                "variables": "{\n  \"pointInput\": {\n    \"name\": \"Punto de prueba\",\n    \"address\": \"Cl. 1 # 1-1\",\n    \"neighborhood\": \"Prueba\",\n    \"latitude\": 3.4,\n    \"longitude\": -76.53,\n    \"openingHours\": [\n      {\n        \"day\": 1,\n        \"opens\": \"08:00\",\n        \"closes\": \"17:00\"\n      }\n    ],\n    \"categoryIds\": [\n      \"<uuid de pilas>\"\n    ]\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "UpdatePoint",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation UpdatePoint($pointId: ID!, $updatePointInput: UpdateCollectionPointInput!) {\n  updateCollectionPoint(id: $pointId, input: $updatePointInput) {\n    ...PointDetail\n  }\n}\n\nfragment PointDetail on CollectionPoint {\n  ...PointCard\n  description\n  city\n  phone\n  openingHours {\n    day\n    opens\n    closes\n  }\n}\n\nfragment PointCard on CollectionPoint {\n  id\n  name\n  address\n  neighborhood\n  latitude\n  longitude\n  isVerified\n  categories {\n    ...CategoryFields\n  }\n}\n\nfragment CategoryFields on WasteCategory {\n  id\n  slug\n  name\n  description\n  icon\n  pointsReward\n}",
+                "variables": "{\n  \"pointId\": \"<uuid de un punto>\",\n  \"updatePointInput\": {\n    \"phone\": \"+57 602 555 9999\"\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "SetPointVerified",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation SetPointVerified($pointId: ID!, $isVerified: Boolean!) {\n  setCollectionPointVerified(id: $pointId, isVerified: $isVerified) {\n    ...PointCard\n  }\n}\n\nfragment PointCard on CollectionPoint {\n  id\n  name\n  address\n  neighborhood\n  latitude\n  longitude\n  isVerified\n  categories {\n    ...CategoryFields\n  }\n}\n\nfragment CategoryFields on WasteCategory {\n  id\n  slug\n  name\n  description\n  icon\n  pointsReward\n}",
+                "variables": "{\n  \"pointId\": \"<uuid de un punto>\",\n  \"isVerified\": true\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "RemovePoint",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation RemovePoint($pointId: ID!) {\n  removeCollectionPoint(id: $pointId) {\n    id\n    isActive\n  }\n}",
+                "variables": "{\n  \"pointId\": \"<uuid de un punto>\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "RegisterDropOff",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation RegisterDropOff($dropOffInput: CreateDropOffInput!) {\n  registerDropOff(input: $dropOffInput) {\n    ...DropOffFields\n  }\n}\n\nfragment DropOffFields on DropOff {\n  id\n  quantity\n  pointsAwarded\n  createdAt\n  category {\n    ...CategoryFields\n  }\n  point {\n    id\n    name\n  }\n}\n\nfragment CategoryFields on WasteCategory {\n  id\n  slug\n  name\n  description\n  icon\n  pointsReward\n}",
+                "variables": "{\n  \"dropOffInput\": {\n    \"pointId\": \"<uuid de EcoAcopio San Fernando>\",\n    \"userEmail\": \"camila@ecopunto.co\",\n    \"categoryId\": \"<uuid de pilas>\",\n    \"quantity\": 3\n  }\n}"
               }
             },
             "url": {
@@ -457,7 +727,7 @@
             "body": {
               "mode": "graphql",
               "graphql": {
-                "query": "query MyAddresses {\n  myAddresses {\n    ...AddressFields\n  }\n}\n\nfragment AddressFields on Address {\n  id\n  label\n  line\n  neighborhood\n  city\n  isDefault\n}",
+                "query": "query MyAddresses {\n  myAddresses {\n    ...AddressFields\n  }\n}\n\nfragment AddressFields on Address {\n  id\n  label\n  line\n  neighborhood\n  city\n  latitude\n  longitude\n  isDefault\n}",
                 "variables": "{}"
               }
             },
@@ -487,8 +757,98 @@
             "body": {
               "mode": "graphql",
               "graphql": {
-                "query": "mutation CreateAddress($addressInput: CreateAddressInput!) {\n  createAddress(input: $addressInput) {\n    ...AddressFields\n  }\n}\n\nfragment AddressFields on Address {\n  id\n  label\n  line\n  neighborhood\n  city\n  isDefault\n}",
+                "query": "mutation CreateAddress($addressInput: CreateAddressInput!) {\n  createAddress(input: $addressInput) {\n    ...AddressFields\n  }\n}\n\nfragment AddressFields on Address {\n  id\n  label\n  line\n  neighborhood\n  city\n  latitude\n  longitude\n  isDefault\n}",
                 "variables": "{\n  \"addressInput\": {\n    \"label\": \"Casa\",\n    \"line\": \"Cl. 13 # 66-40, apto 502\"\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "UpdateAddress",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation UpdateAddress($addressId: ID!, $updateAddressInput: UpdateAddressInput!) {\n  updateAddress(id: $addressId, input: $updateAddressInput) {\n    ...AddressFields\n  }\n}\n\nfragment AddressFields on Address {\n  id\n  label\n  line\n  neighborhood\n  city\n  latitude\n  longitude\n  isDefault\n}",
+                "variables": "{\n  \"addressId\": \"<uuid de mi dirección>\",\n  \"updateAddressInput\": {\n    \"label\": \"Mi casa\"\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "SetDefaultAddress",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation SetDefaultAddress($addressId: ID!) {\n  setDefaultAddress(id: $addressId) {\n    ...AddressFields\n  }\n}\n\nfragment AddressFields on Address {\n  id\n  label\n  line\n  neighborhood\n  city\n  latitude\n  longitude\n  isDefault\n}",
+                "variables": "{\n  \"addressId\": \"<uuid de mi dirección>\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "RemoveAddress",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation RemoveAddress($addressId: ID!) {\n  removeAddress(id: $addressId) {\n    id\n    label\n  }\n}",
+                "variables": "{\n  \"addressId\": \"<uuid de mi dirección>\"\n}"
               }
             },
             "url": {

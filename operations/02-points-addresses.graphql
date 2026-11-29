@@ -1,10 +1,40 @@
-# 👤 Joshua — Categorías, puntos, direcciones
+# 👤 Joshua — Categorías, puntos, drop-offs y direcciones
+# Variables de ejemplo en variables.example.json (reemplacen los <uuid ...>).
+
+# ---------- Categorías ----------
 
 query Categories {
   wasteCategories {
     ...CategoryFields
   }
 }
+
+query Category($term: String!) {
+  wasteCategory(term: $term) {
+    ...CategoryFields
+  }
+}
+
+mutation CreateCategory($categoryInput: CreateWasteCategoryInput!) {
+  createWasteCategory(input: $categoryInput) {
+    ...CategoryFields
+  }
+}
+
+mutation UpdateCategory($categoryId: ID!, $updateCategoryInput: UpdateWasteCategoryInput!) {
+  updateWasteCategory(id: $categoryId, input: $updateCategoryInput) {
+    ...CategoryFields
+  }
+}
+
+mutation RemoveCategory($categoryId: ID!) {
+  removeWasteCategory(id: $categoryId) {
+    id
+    isActive
+  }
+}
+
+# ---------- Puntos ----------
 
 query NearbyPoints($nearbyInput: NearbyPointsInput!) {
   nearbyCollectionPoints(input: $nearbyInput) {
@@ -33,6 +63,39 @@ query Point($pointId: ID!) {
   }
 }
 
+mutation CreatePoint($pointInput: CreateCollectionPointInput!) {
+  createCollectionPoint(input: $pointInput) {
+    ...PointDetail
+  }
+}
+
+mutation UpdatePoint($pointId: ID!, $updatePointInput: UpdateCollectionPointInput!) {
+  updateCollectionPoint(id: $pointId, input: $updatePointInput) {
+    ...PointDetail
+  }
+}
+
+mutation SetPointVerified($pointId: ID!, $isVerified: Boolean!) {
+  setCollectionPointVerified(id: $pointId, isVerified: $isVerified) {
+    ...PointCard
+  }
+}
+
+mutation RemovePoint($pointId: ID!) {
+  removeCollectionPoint(id: $pointId) {
+    id
+    isActive
+  }
+}
+
+mutation RegisterDropOff($dropOffInput: CreateDropOffInput!) {
+  registerDropOff(input: $dropOffInput) {
+    ...DropOffFields
+  }
+}
+
+# ---------- Mis direcciones ----------
+
 query MyAddresses {
   myAddresses {
     ...AddressFields
@@ -42,5 +105,24 @@ query MyAddresses {
 mutation CreateAddress($addressInput: CreateAddressInput!) {
   createAddress(input: $addressInput) {
     ...AddressFields
+  }
+}
+
+mutation UpdateAddress($addressId: ID!, $updateAddressInput: UpdateAddressInput!) {
+  updateAddress(id: $addressId, input: $updateAddressInput) {
+    ...AddressFields
+  }
+}
+
+mutation SetDefaultAddress($addressId: ID!) {
+  setDefaultAddress(id: $addressId) {
+    ...AddressFields
+  }
+}
+
+mutation RemoveAddress($addressId: ID!) {
+  removeAddress(id: $addressId) {
+    id
+    label
   }
 }
