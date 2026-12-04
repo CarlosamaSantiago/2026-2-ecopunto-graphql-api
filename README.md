@@ -25,24 +25,28 @@ pnpm start:dev                    # http://localhost:4100/graphql
 Abran **http://localhost:4100/graphql** (Apollo Sandbox) y ejecuten:
 
 ```graphql
-mutation { executeSeed }
+mutation {
+  executeSeed
+}
 ```
 
 ```graphql
 mutation {
-  login(input: { email: "camila@ecopunto.co", password: "Ecopunto123" }) { token }
+  login(input: { email: "camila@ecopunto.co", password: "Ecopunto123" }) {
+    token
+  }
 }
 ```
 
-Copien el token en *Headers* → `Authorization: Bearer <token>`.
+Copien el token en _Headers_ → `Authorization: Bearer <token>`.
 
 ### Usuarios del seed
 
-| Rol | Correo | Contraseña |
-|---|---|---|
-| admin (superadmin) | `admin@ecopunto.co` | `Ecopunto123` |
-| operator | `operador@ecopunto.co` | `Ecopunto123` |
-| citizen (usuario regular) | `camila@ecopunto.co` | `Ecopunto123` |
+| Rol                       | Correo                 | Contraseña    |
+| ------------------------- | ---------------------- | ------------- |
+| admin (superadmin)        | `admin@ecopunto.co`    | `Ecopunto123` |
+| operator                  | `operador@ecopunto.co` | `Ecopunto123` |
+| citizen (usuario regular) | `camila@ecopunto.co`   | `Ecopunto123` |
 
 ## 📄 Operaciones y fragments
 
@@ -59,14 +63,22 @@ pnpm test:cov    # con cobertura
 pnpm test:e2e    # supertest contra /graphql (necesita pnpm db:up)
 ```
 
+| Tipo                        | Resultado                                                                  |
+| --------------------------- | -------------------------------------------------------------------------- |
+| Unitarias (`pnpm test`)     | 195 pruebas en 23 archivos, en verde                                       |
+| Cobertura (`pnpm test:cov`) | **93 %** de líneas (el CI exige mínimo 80 %)                               |
+| E2E (`pnpm test:e2e`)       | 50 pruebas en 4 archivos (usuarios, puntos, recolecciones y app), en verde |
+
+Las unitarias también arman el schema completo con todos los resolvers y lo comparan con `src/schema.gql`, y validan cada archivo de `operations/` contra el schema.
+
 ## 📜 Scripts
 
-| Script | Qué hace |
-|---|---|
-| `pnpm start:dev` | API con recarga (regenera `src/schema.gql`) |
-| `pnpm lint` · `pnpm format` · `pnpm typecheck` | calidad |
-| `pnpm db:up` · `db:down` · `db:reset` | Postgres en Docker |
-| `pnpm postman` | regenera la colección de Postman |
+| Script                                         | Qué hace                                    |
+| ---------------------------------------------- | ------------------------------------------- |
+| `pnpm start:dev`                               | API con recarga (regenera `src/schema.gql`) |
+| `pnpm lint` · `pnpm format` · `pnpm typecheck` | calidad                                     |
+| `pnpm db:up` · `db:down` · `db:reset`          | Postgres en Docker                          |
+| `pnpm postman`                                 | regenera la colección de Postman            |
 
 ## 🛟 Problemas comunes
 
@@ -74,8 +86,32 @@ Ver la tabla del README del repo REST (mismos casos). Extra: si Apollo Sandbox n
 
 ---
 
-## 📋 Entrega (completar al final)
+## 📋 Entrega
 
-- **URL desplegada:** _pendiente_
-- **Funcionalidades no alcanzadas:** _pendiente_
-- **Dificultades encontradas:** _pendiente_
+### Despliegue
+
+- **API GraphQL:** https://2026-2-ecopunto-graphql-api-production.up.railway.app/graphql (abre Apollo Sandbox)
+- **Salud del servicio:** https://2026-2-ecopunto-graphql-api-production.up.railway.app/health
+- Desplegado en **Railway** con Postgres administrado. Las variables de producción (`DB_*`, `DB_SSL=true`, `JWT_SECRET`, `CORS_ORIGINS`, `SEED_ENABLED`) se configuran en el panel de Railway.
+- Para tener datos de prueba en la nube, ejecutar `mutation { executeSeed }` y entrar con los usuarios del seed (tabla de arriba).
+
+### Quién hizo qué
+
+| Integrante | Módulos                                                                                                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Santiago   | Estructura del proyecto, autenticación (registro, login, JWT, logout) y lista de usuarios                                                                                             |
+| Joshua     | Categorías, puntos de recolección (recomendador, CRUD, sello, entregas), direcciones, administración de usuarios (crear, modificar, eliminar, perfil) y pruebas de seguridad y schema |
+| María José | Recolecciones (**Módulo 1**), EcoPuntos, cupones y canjes, notificaciones y seed de demo                                                                                              |
+
+### Funcionalidades no alcanzadas
+
+- **Suscripciones en tiempo real.** Las notificaciones se consultan con `notifications` y `unreadNotificationsCount`; no se implementó `Subscription` (WebSockets), así que el cliente tiene que volver a consultar.
+- **Verificación en dos pasos (2FA).** No se portó a GraphQL: el equipo la retiró también del API REST y del front antes de la entrega.
+
+### Dificultades encontradas
+
+- **ESM en NestJS 12.** Los imports relativos llevan `.js` y las relaciones de TypeORM necesitan `Relation<T>` para no romper por imports circulares.
+- **Tipos de GraphQL.** Una misma clase es entidad de TypeORM y `@ObjectType`; los campos sin `@Field` (contraseña, `tokenVersion`) no existen en el API, y hubo que crear tipos paginados (`PaginatedPickups`, `PaginatedUsers`...) porque GraphQL no acepta genéricos.
+- **Errores uniformes.** Las excepciones de Nest llegan a GraphQL como errores genéricos; `formatGraphQLError` las traduce a `{ message, extensions: { code, statusCode } }` con mensajes en español.
+- **Pasar del REST a GraphQL.** La lógica de los services se reutilizó del repo REST, pero cambian los DTO por Inputs, el usuario actual se toma con `@CurrentUser()` y los guards leen la petición desde el contexto de GraphQL.
+- **Trabajo en paralelo.** Tres personas tocando el seed, el `app.module` y el schema generado; se resolvió con ramas por módulo y PR hacia `develop`.
