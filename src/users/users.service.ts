@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
 import { AuthService } from '../auth/auth.service.js';
 import { PaginationInput } from '../common/dto/pagination.dto.js';
