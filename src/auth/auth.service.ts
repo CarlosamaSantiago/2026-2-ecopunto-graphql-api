@@ -54,7 +54,6 @@ export class AuthService {
         password: true,
         isActive: true,
         ecoPoints: true,
-        twoFactorEnabled: true,
         tokenVersion: true,
         createdAt: true,
         updatedAt: true,
@@ -91,7 +90,6 @@ export class AuthService {
       fullName: user.fullName,
       roles: user.roles,
       tv: user.tokenVersion ?? 0,
-      purpose: 'access',
     };
     return this.jwtService.sign(payload);
   }

@@ -44,6 +44,12 @@ query Users($filter: UsersFilterInput, $pagination: PaginationInput) {
   }
 }
 
+query User($userId: ID!) {
+  user(id: $userId) {
+    ...UserProfile
+  }
+}
+
 mutation CreateUser($createUserInput: CreateUserInput!) {
   createUser(input: $createUserInput) {
     ...UserProfile
@@ -60,5 +66,11 @@ mutation RemoveUser($userId: ID!) {
   removeUser(id: $userId) {
     ...UserBasic
     isActive
+  }
+}
+
+mutation UpdateProfile($updateProfileInput: UpdateProfileInput!) {
+  updateProfile(input: $updateProfileInput) {
+    ...UserProfile
   }
 }

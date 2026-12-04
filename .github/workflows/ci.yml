@@ -59,11 +59,6 @@ jobs:
       - name: Compilar
         run: pnpm build
 
-  # TODO(Santiago): job de despliegue automático cuando el push es a main.
-  # Ver docs/DEPLOY.md. Ejemplo con Render (deploy hook):
-  # deploy:
-  #   needs: test
-  #   if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+  # Despliegue: lo hace Railway, conectado a este repo (rama main) con "Wait for CI".
+  # Railway solo despliega cuando este workflow termina en verde, así que no
+  # hace falta un job de deploy aquí. Salud: GET /health · API: /graphql

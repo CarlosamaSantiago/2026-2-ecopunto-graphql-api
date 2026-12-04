@@ -73,7 +73,7 @@ test/                           # e2e con supertest contra /graphql
 ## 4. Reglas específicas de GraphQL
 
 - **Code-first**: nunca editen `schema.gql` a mano; se regenera desde las clases.
-- Cada campo expuesto lleva `@Field()`. Lo que NO tiene `@Field` (password, twoFactorSecret, tokenVersion) **no existe** en el API.
+- Cada campo expuesto lleva `@Field()`. Lo que NO tiene `@Field` (password, tokenVersion) **no existe** en el API.
 - Nullables explícitos: `@Field(() => String, { nullable: true })`. Números: `Int` o `Float`, nunca dejar que adivine.
 - Enums: se registran con `registerEnumType` al final del archivo del enum.
 - IDs como `ID` + `ParseUUIDPipe`: `@Args('id', { type: () => ID }, ParseUUIDPipe) id: string`.
