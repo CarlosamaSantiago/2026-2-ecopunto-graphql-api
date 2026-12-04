@@ -21,10 +21,8 @@ export default defineConfig({
         'src/**/*.spec.ts',
       ],
       reporter: ['text', 'html', 'lcov'],
-      // El taller exige >= 80%. Si baja de esto, `pnpm test:cov` falla.
-      // Arranca en 0 para no romper el CI mientras todo es TODO; súbanlo a 80
-      // cuando terminen sus módulos (ver PLAN).
-      thresholds: { lines: 0, functions: 0, branches: 0, statements: 0 },
+      // El taller exige >= 80%. Si baja de esto, `pnpm test:cov` (y el CI) falla.
+      thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
   },
 });
