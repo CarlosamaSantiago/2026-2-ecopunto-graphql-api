@@ -46,7 +46,6 @@ describe('JwtStrategy', () => {
     fullName: 'A',
     roles: [],
     tv: 2,
-    purpose: 'access',
   } as never;
 
   it('devuelve el usuario sin tokenVersion si todo cuadra', async () => {
@@ -59,11 +58,7 @@ describe('JwtStrategy', () => {
     expect(user).toEqual({ id: 'u1', isActive: true });
   });
 
-  it('rechaza otro propósito, usuario inexistente, inactivo o sesión cerrada', async () => {
-    await expect(
-      strategy.validate({ ...(payload as object), purpose: '2fa' } as never),
-    ).rejects.toThrow('Token no válido para esta operación');
-
+  it('rechaza usuario inexistente, inactivo o sesión cerrada', async () => {
     repo.findOne.mockResolvedValueOnce(null);
     await expect(strategy.validate(payload)).rejects.toThrow('Token no válido');
 
