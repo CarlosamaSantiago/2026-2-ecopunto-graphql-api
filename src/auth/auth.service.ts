@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   Injectable,
-  NotImplementedException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -71,9 +70,14 @@ export class AuthService {
     return { user, token: this.signToken(user) };
   }
 
-  /** 🚧 TODO(Santiago): incrementar user.tokenVersion (mismo código que en REST). */
-  logout(_user: User): Promise<boolean> {
-    throw new NotImplementedException('TODO(Santiago): logout');
+  /**
+   * Logout real: sube tokenVersion. Todos los JWT anteriores del usuario
+   * (en cualquier dispositivo) dejan de servir, porque JwtStrategy compara
+   * el `tv` del token con el de la base de datos.
+   */
+  async logout(user: User): Promise<boolean> {
+    await this.userRepository.increment({ id: user.id }, 'tokenVersion', 1);
+    return true;
   }
 
   hashPassword(plain: string): string {

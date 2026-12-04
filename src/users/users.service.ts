@@ -6,7 +6,10 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PaginationInput } from '../common/dto/pagination.dto.js';
-import { IPaginated } from '../common/interfaces/paginated.interface.js';
+import {
+  IPaginated,
+  paginate,
+} from '../common/interfaces/paginated.interface.js';
 import {
   CreateUserInput,
   UpdateProfileInput,
@@ -23,12 +26,35 @@ export class UsersService {
     private readonly userRepository: Repository<User>,
   ) {}
 
-  /** Cualquier usuario autenticado puede ver la lista (enunciado del taller). */
-  findAll(
-    _filter: UsersFilterInput,
-    _pagination: PaginationInput,
+  /**
+   * Cualquier usuario autenticado puede ver la lista (enunciado del taller).
+   * Filtros opcionales: rol (roles es un array de Postgres → ANY) y búsqueda
+   * por nombre o correo sin distinguir mayúsculas (ILIKE).
+   */
+  async findAll(
+    filter: UsersFilterInput,
+    pagination: PaginationInput,
   ): Promise<IPaginated<User>> {
-    throw new NotImplementedException('TODO(Santiago)');
+    const { page, limit } = pagination;
+    const qb = this.userRepository
+      .createQueryBuilder('user')
+      .orderBy('user.createdAt', 'DESC')
+      .addOrderBy('user.email', 'ASC')
+      .skip((page - 1) * limit)
+      .take(limit);
+
+    if (filter.role) {
+      qb.andWhere(':role = ANY(user.roles)', { role: filter.role });
+    }
+    const search = filter.search?.trim();
+    if (search) {
+      qb.andWhere('(user.fullName ILIKE :search OR user.email ILIKE :search)', {
+        search: `%${search}%`,
+      });
+    }
+
+    const [data, total] = await qb.getManyAndCount();
+    return paginate(data, total, page, limit);
   }
 
   async findOneOrFail(id: string): Promise<User> {
