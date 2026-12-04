@@ -293,7 +293,6 @@ export const seedCamilaAddresses = [
   },
 ];
 
-/** TODO(María José): catálogo de recompensas (pantalla "Canjea tus puntos"). yap*/
 // catalogo de cupones, stock null = ilimitado
 export const seedRewards = [
   {

@@ -50,7 +50,6 @@ export class SeedService {
       // ANTES de los datos demo de pickups: usan la dirección de Camila
       await this.seedCollectionPoints(manager, categories, users);
       await this.seedAddresses(manager, users);
-      // TODO(María José): await this.seedRewards(manager) + pickups/notificaciones demo
       await this.seedRewards(manager);
       await this.seedPickupsDemo(manager, users, categories);
     });
