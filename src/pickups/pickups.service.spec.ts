@@ -27,6 +27,7 @@ describe('PickupsService', () => {
       providers: [
         PickupsService,
         { provide: getRepositoryToken(Pickup), useValue: pickupRepository },
+        { provide: getDataSourceToken(), useValue: { transaction: vi.fn() } },
         { provide: AddressesService, useValue: { findOneOwned: vi.fn() } },
         { provide: WasteCategoriesService, useValue: { findByIds: vi.fn() } },
         { provide: UsersService, useValue: { findOneOrFail: vi.fn() } },
@@ -62,3 +63,6 @@ describe('PickupsService', () => {
     });
   });
 });
+function getDataSourceToken(): import('@nestjs/common').InjectionToken {
+  throw new Error('Function not implemented.');
+}
