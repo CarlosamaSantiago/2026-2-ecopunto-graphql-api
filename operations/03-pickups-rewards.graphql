@@ -1,4 +1,4 @@
-# 👤 María José — Recolecciones (entidad principal), recompensas, notificaciones
+# recolecciones (entidad principal), recompensas y notificaciones
 
 mutation CreatePickup($pickupInput: CreatePickupInput!) {
   createPickup(input: $pickupInput) {
@@ -6,7 +6,10 @@ mutation CreatePickup($pickupInput: CreatePickupInput!) {
   }
 }
 
-query MyPickups($pickupsFilter: PickupsFilterInput, $pagination: PaginationInput) {
+query MyPickups(
+  $pickupsFilter: PickupsFilterInput
+  $pagination: PaginationInput
+) {
   pickups(filter: $pickupsFilter, pagination: $pagination) {
     data {
       ...PickupSummary
@@ -75,4 +78,92 @@ query Notifications {
   myNotifications {
     ...NotificationFields
   }
+}
+
+# ---------- admin: recolecciones ----------
+
+# el admin ve todas y de quien es cada una
+query AllPickups(
+  $pickupsFilter: PickupsFilterInput
+  $pagination: PaginationInput
+) {
+  pickups(filter: $pickupsFilter, pagination: $pagination) {
+    data {
+      ...PickupSummary
+      user {
+        fullName
+        email
+      }
+    }
+    meta {
+      ...PageMetaFields
+    }
+  }
+}
+
+mutation AssignPickupOperator($pickupId: ID!, $operatorId: ID!) {
+  assignPickupOperator(id: $pickupId, operatorId: $operatorId) {
+    ...PickupDetail
+  }
+}
+
+# ---------- ecopuntos y canjes ----------
+
+query PointHistory($pagination: PaginationInput) {
+  myPointTransactions(pagination: $pagination) {
+    data {
+      id
+      amount
+      type
+      description
+      createdAt
+    }
+    meta {
+      ...PageMetaFields
+    }
+  }
+}
+
+query MyRedemptions {
+  myRedemptions {
+    id
+    code
+    cost
+    createdAt
+    reward {
+      ...RewardFields
+    }
+  }
+}
+
+# ---------- admin: cupones ----------
+
+mutation CreateReward($rewardInput: CreateRewardInput!) {
+  createReward(input: $rewardInput) {
+    ...RewardFields
+  }
+}
+
+mutation UpdateReward($rewardId: ID!, $updateRewardInput: UpdateRewardInput!) {
+  updateReward(id: $rewardId, input: $updateRewardInput) {
+    ...RewardFields
+  }
+}
+
+mutation RemoveReward($rewardId: ID!) {
+  removeReward(id: $rewardId) {
+    ...RewardFields
+  }
+}
+
+# ---------- notificaciones ----------
+
+mutation MarkNotificationAsRead($notificationId: ID!) {
+  markNotificationAsRead(id: $notificationId) {
+    ...NotificationFields
+  }
+}
+
+mutation MarkAllNotificationsAsRead {
+  markAllNotificationsAsRead
 }

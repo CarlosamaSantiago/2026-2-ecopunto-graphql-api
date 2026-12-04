@@ -1,4 +1,4 @@
-import { Injectable, NotImplementedException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { User } from '../users/entities/user.entity.js';
@@ -10,10 +10,10 @@ export interface NotifyInput {
   type: NotificationType;
   title: string;
   body: string;
+  // id de la recoleccion, canje o entrega que origino la notificacion
   referenceId?: string;
 }
 
-/** 👤 Dueña: María José */
 @Injectable()
 export class NotificationsService {
   constructor(
@@ -21,23 +21,54 @@ export class NotificationsService {
     private readonly notificationRepository: Repository<Notification>,
   ) {}
 
-  notify(_input: NotifyInput, _manager?: EntityManager): Promise<Notification> {
-    throw new NotImplementedException('TODO(María José)');
+  // lo usan pickups y rewards, no cambiar la firma
+  notify(input: NotifyInput, manager?: EntityManager): Promise<Notification> {
+    const repo = manager
+      ? manager.getRepository(Notification)
+      : this.notificationRepository;
+    const notification = repo.create({
+      user: { id: input.userId },
+      type: input.type,
+      title: input.title,
+      body: input.body,
+      referenceId: input.referenceId ?? null,
+    });
+    return repo.save(notification);
   }
 
-  findMine(_user: User): Promise<Notification[]> {
-    throw new NotImplementedException('TODO(María José)');
+  // mas recientes primero, maximo 100
+  findMine(user: User): Promise<Notification[]> {
+    return this.notificationRepository.find({
+      where: { user: { id: user.id } },
+      order: { createdAt: 'DESC' },
+      take: 100,
+    });
   }
 
-  countUnread(_user: User): Promise<number> {
-    throw new NotImplementedException('TODO(María José)');
+  countUnread(user: User): Promise<number> {
+    return this.notificationRepository.count({
+      where: { user: { id: user.id }, isRead: false },
+    });
   }
 
-  markAsRead(_id: string, _user: User): Promise<Notification> {
-    throw new NotImplementedException('TODO(María José)');
+  async markAsRead(id: string, user: User): Promise<Notification> {
+    const notification = await this.notificationRepository.findOne({
+      where: { id, user: { id: user.id } },
+    });
+    if (!notification) {
+      throw new NotFoundException(`Notificación ${id} no encontrada`);
+    }
+    if (notification.isRead) return notification;
+    notification.isRead = true;
+    return this.notificationRepository.save(notification);
   }
 
-  markAllAsRead(_user: User): Promise<number> {
-    throw new NotImplementedException('TODO(María José)');
+  // devuelve cuantas se marcaron
+  async markAllAsRead(user: User): Promise<number> {
+    const result = await this.notificationRepository.update(
+      { user: { id: user.id }, isRead: false },
+      { isRead: true },
+    );
+    return result.affected ?? 0;
   }
 }
