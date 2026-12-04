@@ -122,7 +122,7 @@
             "body": {
               "mode": "graphql",
               "graphql": {
-                "query": "mutation Login($loginInput: LoginInput!) {\n  login(input: $loginInput) {\n    token\n    user {\n      ...UserProfile\n    }\n  }\n}\n\nfragment UserProfile on User {\n  ...UserBasic\n  phone\n  ecoPoints\n  isActive\n  twoFactorEnabled\n  createdAt\n}\n\nfragment UserBasic on User {\n  id\n  fullName\n  email\n  roles\n}",
+                "query": "mutation Login($loginInput: LoginInput!) {\n  login(input: $loginInput) {\n    token\n    user {\n      ...UserProfile\n    }\n  }\n}\n\nfragment UserProfile on User {\n  ...UserBasic\n  phone\n  ecoPoints\n  isActive\n  createdAt\n}\n\nfragment UserBasic on User {\n  id\n  fullName\n  email\n  roles\n}",
                 "variables": "{\n  \"loginInput\": {\n    \"email\": \"camila@ecopunto.co\",\n    \"password\": \"Ecopunto123\"\n  }\n}"
               }
             },
@@ -152,7 +152,7 @@
             "body": {
               "mode": "graphql",
               "graphql": {
-                "query": "query Me {\n  me {\n    ...UserProfile\n  }\n}\n\nfragment UserProfile on User {\n  ...UserBasic\n  phone\n  ecoPoints\n  isActive\n  twoFactorEnabled\n  createdAt\n}\n\nfragment UserBasic on User {\n  id\n  fullName\n  email\n  roles\n}",
+                "query": "query Me {\n  me {\n    ...UserProfile\n  }\n}\n\nfragment UserProfile on User {\n  ...UserBasic\n  phone\n  ecoPoints\n  isActive\n  createdAt\n}\n\nfragment UserBasic on User {\n  id\n  fullName\n  email\n  roles\n}",
                 "variables": "{}"
               }
             },
@@ -225,6 +225,36 @@
           }
         },
         {
+          "name": "User",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query User($userId: ID!) {\n  user(id: $userId) {\n    ...UserProfile\n  }\n}\n\nfragment UserProfile on User {\n  ...UserBasic\n  phone\n  ecoPoints\n  isActive\n  createdAt\n}\n\nfragment UserBasic on User {\n  id\n  fullName\n  email\n  roles\n}",
+                "variables": "{\n  \"userId\": \"<uuid de un usuario>\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          }
+        },
+        {
           "name": "CreateUser",
           "request": {
             "method": "POST",
@@ -242,7 +272,7 @@
             "body": {
               "mode": "graphql",
               "graphql": {
-                "query": "mutation CreateUser($createUserInput: CreateUserInput!) {\n  createUser(input: $createUserInput) {\n    ...UserProfile\n  }\n}\n\nfragment UserProfile on User {\n  ...UserBasic\n  phone\n  ecoPoints\n  isActive\n  twoFactorEnabled\n  createdAt\n}\n\nfragment UserBasic on User {\n  id\n  fullName\n  email\n  roles\n}",
+                "query": "mutation CreateUser($createUserInput: CreateUserInput!) {\n  createUser(input: $createUserInput) {\n    ...UserProfile\n  }\n}\n\nfragment UserProfile on User {\n  ...UserBasic\n  phone\n  ecoPoints\n  isActive\n  createdAt\n}\n\nfragment UserBasic on User {\n  id\n  fullName\n  email\n  roles\n}",
                 "variables": "{\n  \"createUserInput\": {\n    \"fullName\": \"Operador Nuevo\",\n    \"email\": \"op2@ecopunto.co\",\n    \"password\": \"Abc12345\",\n    \"roles\": [\n      \"operator\"\n    ]\n  }\n}"
               }
             },
@@ -272,8 +302,8 @@
             "body": {
               "mode": "graphql",
               "graphql": {
-                "query": "mutation UpdateUser($userId: ID!, $updateUserInput: UpdateUserInput!) {\n  updateUser(id: $userId, input: $updateUserInput) {\n    ...UserProfile\n  }\n}\n\nfragment UserProfile on User {\n  ...UserBasic\n  phone\n  ecoPoints\n  isActive\n  twoFactorEnabled\n  createdAt\n}\n\nfragment UserBasic on User {\n  id\n  fullName\n  email\n  roles\n}",
-                "variables": "{}"
+                "query": "mutation UpdateUser($userId: ID!, $updateUserInput: UpdateUserInput!) {\n  updateUser(id: $userId, input: $updateUserInput) {\n    ...UserProfile\n  }\n}\n\nfragment UserProfile on User {\n  ...UserBasic\n  phone\n  ecoPoints\n  isActive\n  createdAt\n}\n\nfragment UserBasic on User {\n  id\n  fullName\n  email\n  roles\n}",
+                "variables": "{\n  \"userId\": \"<uuid de un usuario>\",\n  \"updateUserInput\": {\n    \"fullName\": \"Operador Editado\",\n    \"roles\": [\n      \"citizen\",\n      \"operator\"\n    ]\n  }\n}"
               }
             },
             "url": {
@@ -303,7 +333,37 @@
               "mode": "graphql",
               "graphql": {
                 "query": "mutation RemoveUser($userId: ID!) {\n  removeUser(id: $userId) {\n    ...UserBasic\n    isActive\n  }\n}\n\nfragment UserBasic on User {\n  id\n  fullName\n  email\n  roles\n}",
-                "variables": "{}"
+                "variables": "{\n  \"userId\": \"<uuid de un usuario>\"\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "UpdateProfile",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation UpdateProfile($updateProfileInput: UpdateProfileInput!) {\n  updateProfile(input: $updateProfileInput) {\n    ...UserProfile\n  }\n}\n\nfragment UserProfile on User {\n  ...UserBasic\n  phone\n  ecoPoints\n  isActive\n  createdAt\n}\n\nfragment UserBasic on User {\n  id\n  fullName\n  email\n  roles\n}",
+                "variables": "{\n  \"updateProfileInput\": {\n    \"fullName\": \"Camila Rodríguez\",\n    \"phone\": \"3001234567\"\n  }\n}"
               }
             },
             "url": {

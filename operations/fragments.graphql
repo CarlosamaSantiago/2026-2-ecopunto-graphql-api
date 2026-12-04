@@ -17,7 +17,6 @@ fragment UserProfile on User {
   phone
   ecoPoints
   isActive
-  twoFactorEnabled
   createdAt
 }
 

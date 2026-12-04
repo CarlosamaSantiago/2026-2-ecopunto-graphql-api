@@ -11,6 +11,4 @@ export interface JwtPayload {
   roles: ValidRoles[];
   /** tokenVersion del usuario al firmar. Si cambia (logout), el token muere. */
   tv: number;
-  /** 'access' = token normal. '2fa' = token temporal entre login y código TOTP. */
-  purpose: 'access' | '2fa';
 }

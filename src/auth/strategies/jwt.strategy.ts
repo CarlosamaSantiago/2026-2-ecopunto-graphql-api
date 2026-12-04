@@ -26,10 +26,6 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   }
 
   async validate(payload: JwtPayload): Promise<User> {
-    if (payload.purpose !== 'access') {
-      throw new UnauthorizedException('Token no válido para esta operación');
-    }
-
     const user = await this.userRepository.findOne({
       where: { id: payload.id },
       select: {
@@ -40,7 +36,6 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
         roles: true,
         isActive: true,
         ecoPoints: true,
-        twoFactorEnabled: true,
         tokenVersion: true,
         createdAt: true,
         updatedAt: true,

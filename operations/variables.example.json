@@ -11,6 +11,10 @@
     "password": "Abc12345",
     "roles": ["operator"]
   },
+  "userId": "<uuid de un usuario>",
+  "updateUserInput": { "fullName": "Operador Editado", "roles": ["citizen", "operator"] },
+  "updateProfileInput": { "fullName": "Camila Rodríguez", "phone": "3001234567" },
+  "filter": { "role": "operator", "search": "operador" },
   "pagination": { "page": 1, "limit": 10 },
   "nearbyInput": {
     "lat": 3.3921,

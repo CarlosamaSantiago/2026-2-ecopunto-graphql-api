@@ -16,7 +16,7 @@ import { Notification } from '../../notifications/entities/notification.entity.j
 
 /**
  * Una sola clase = tabla (TypeORM) + tipo GraphQL (@ObjectType).
- * Campos SIN @Field() (password, twoFactorSecret, tokenVersion) NO existen en
+ * Campos SIN @Field() (password, tokenVersion) NO existen en
  * el schema: es imposible pedirlos desde una query.
  */
 @ObjectType()
@@ -48,13 +48,6 @@ export class User extends BaseEntity {
   @Field(() => Int)
   @Column('int', { default: 0 })
   ecoPoints: number;
-
-  @Field()
-  @Column('bool', { default: false })
-  twoFactorEnabled: boolean;
-
-  @Column('text', { nullable: true, select: false })
-  twoFactorSecret?: string | null;
 
   /** Se incrementa en cada logout para invalidar los tokens anteriores. */
   @Column('int', { default: 0, select: false })

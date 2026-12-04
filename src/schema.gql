@@ -550,7 +550,6 @@ type User {
   isActive: Boolean!
   phone: String
   roles: [ValidRoles!]!
-  twoFactorEnabled: Boolean!
   updatedAt: DateTime!
 }
 
