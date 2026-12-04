@@ -59,7 +59,7 @@ Detalles importantes:
 ## 4. Autenticación
 
 1. **Registro y login.** `register` crea la cuenta con rol `citizen` y guarda la contraseña con bcrypt. `login` normaliza el correo (minúsculas y sin espacios), compara la contraseña y rechaza cuentas inactivas. Los dos devuelven `{ user, token }`.
-2. **Token JWT.** Lleva el id, el correo, el nombre, los roles, la versión de sesión (`tv`) y su propósito (`access`).
+2. **Token JWT.** Lleva el id, el correo, el nombre, los roles, y la versión de sesión (`tv`).
 3. **Validación en cada petición.** `JwtStrategy` lee el header `Authorization: Bearer`, busca el usuario y rechaza el token si el usuario no existe, está inactivo o la versión de sesión ya no coincide.
 4. **Logout real.** `logout` sube `tokenVersion` en la base de datos. Desde ese momento todos los tokens anteriores del usuario, en cualquier dispositivo, dejan de servir. Lo mismo pasa cuando el admin le cambia los roles o la contraseña a otro usuario, o lo desactiva.
 5. **Campos ocultos.** La contraseña y `tokenVersion` no tienen `@Field`, así que no existen en el schema y no se pueden consultar.
@@ -118,24 +118,24 @@ PostgreSQL 16 con TypeORM, 12 tablas: `users`, `waste_categories`, `collection_p
 | --------------------------- | ------------------------------------------- |
 | Unitarias (`pnpm test`)     | 195 pruebas en 23 archivos, todas en verde  |
 | Cobertura (`pnpm test:cov`) | **93 %** de líneas; el CI exige mínimo 80 % |
-| E2E (`pnpm test:e2e`)       | 50 pruebas en 4 archivos, todas en verde    |
+| E2E (`pnpm test:e2e`)       | 69 pruebas en 5 archivos, todas en verde    |
 
 - **Unitarias:** cubren los services de cada módulo con el repositorio simulado, los resolvers, el JWT, los guards, el decorador `@CurrentUser`, la configuración y el health check. Una prueba arma el schema completo con todos los resolvers y lo compara con `src/schema.gql`. Otra valida cada archivo de `operations/` contra el schema.
-- **E2E:** levantan la app contra una base Postgres real y hacen peticiones a `/graphql` con Supertest. Prueban el flujo completo: login con cada rol, permisos (`FORBIDDEN` para el ciudadano en operaciones de admin), correo repetido (`CONFLICT`), logout que invalida el token, CRUD de recolecciones propias y del admin, transiciones de estado, EcoPuntos al entregar y canjes sin saldo o sin stock.
+- **E2E:** levantan la app contra una base Postgres real y hacen peticiones a `/graphql` con Supertest. Hay una suite por módulo (app, puntos, recolecciones, y usuarios y sesión) más una suite complementaria de administración de usuarios. Prueban el flujo completo: login con cada rol, permisos (`FORBIDDEN` para el ciudadano en operaciones de admin), correo repetido (`CONFLICT`), logout que invalida el token, CRUD de recolecciones propias y del admin, transiciones de estado, EcoPuntos al entregar y canjes sin saldo o sin stock.
 
 ## 10. Despliegue e integración continua
 
 - **GitHub Actions** (`.github/workflows/ci.yml`) corre en cada PR y en cada push a `develop` y `main`: lint, tipos, pruebas e2e con un Postgres de servicio, pruebas unitarias con el mínimo de cobertura, y build.
-- **Railway** despliega la API con su Postgres administrado. Las variables de producción (`DB_*`, `DB_SSL=true`, `JWT_SECRET`, `CORS_ORIGINS`, `SEED_ENABLED`) se configuran en el panel de Railway.
+- **Railway** despliega la API con su Postgres administrado. Las variables de producción (`DB_*`, `DB_SSL`, `JWT_SECRET`, `CORS_ORIGINS`, `SEED_ENABLED`) se configuran en el panel de Railway.
 - **Flujo de trabajo:** una rama por módulo, PR hacia `develop` con el CI en verde, y de `develop` a `main` para entregar.
 
 ## 11. Quién hizo qué
 
-| Integrante | Aporte                                                                                                                                                                                                                              |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Santiago   | Estructura del proyecto, autenticación (registro, login, JWT, logout) y lista de usuarios                                                                                                                                           |
-| Joshua     | Categorías, puntos de recolección (recomendador, CRUD, sello de verificado, entregas), direcciones, administración de usuarios (crear, modificar, eliminar y perfil), pruebas de seguridad y del schema, y documentación de entrega |
-| María José | Recolecciones (Módulo 1), EcoPuntos, cupones y canjes, notificaciones y seed de demo                                                                                                                                                |
+| Integrante | Aporte                                                                                                                                                                                                                                                                                                                                             |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Santiago   | Estructura del proyecto; autenticación (registro, login, JWT, logout); usuarios: lista, crear, modificar, eliminar y editar perfil (en paralelo con Joshua); pruebas e2e de usuarios y sesión; limpieza de los restos de 2FA y operaciones `User` y `UpdateProfile`; arreglo del merge que dejó `main` funcionando (PR #12); despliegue en Railway |
+| Joshua     | Categorías, puntos de recolección (recomendador, CRUD, sello de verificado, entregas), direcciones; administración de usuarios (crear, modificar, eliminar y perfil, en paralelo con Santiago) con su suite e2e complementaria; pruebas de seguridad, configuración y del schema; README e informe de entrega                                      |
+| María José | Recolecciones (Módulo 1), EcoPuntos, cupones y canjes, notificaciones y seed de demo                                                                                                                                                                                                                                                               |
 
 ## 12. Funcionalidades no alcanzadas
 

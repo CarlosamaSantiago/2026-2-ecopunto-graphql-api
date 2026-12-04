@@ -63,11 +63,11 @@ pnpm test:cov    # con cobertura
 pnpm test:e2e    # supertest contra /graphql (necesita pnpm db:up)
 ```
 
-| Tipo                        | Resultado                                                                  |
-| --------------------------- | -------------------------------------------------------------------------- |
-| Unitarias (`pnpm test`)     | 195 pruebas en 23 archivos, en verde                                       |
-| Cobertura (`pnpm test:cov`) | **93 %** de líneas (el CI exige mínimo 80 %)                               |
-| E2E (`pnpm test:e2e`)       | 50 pruebas en 4 archivos (usuarios, puntos, recolecciones y app), en verde |
+| Tipo                        | Resultado                                                                                                        |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Unitarias (`pnpm test`)     | 195 pruebas en 23 archivos, en verde                                                                             |
+| Cobertura (`pnpm test:cov`) | **93 %** de líneas (el CI exige mínimo 80 %)                                                                     |
+| E2E (`pnpm test:e2e`)       | 69 pruebas en 5 archivos (app, puntos, recolecciones, usuarios y sesión, y administración de usuarios), en verde |
 
 Las unitarias también arman el schema completo con todos los resolvers y lo comparan con `src/schema.gql`, y validan cada archivo de `operations/` contra el schema.
 
@@ -94,16 +94,16 @@ Ver la tabla del README del repo REST (mismos casos). Extra: si Apollo Sandbox n
 
 - **API GraphQL:** https://2026-2-ecopunto-graphql-api-production.up.railway.app/graphql (abre Apollo Sandbox)
 - **Salud del servicio:** https://2026-2-ecopunto-graphql-api-production.up.railway.app/health
-- Desplegado en **Railway** con Postgres administrado. Las variables de producción (`DB_*`, `DB_SSL=true`, `JWT_SECRET`, `CORS_ORIGINS`, `SEED_ENABLED`) se configuran en el panel de Railway.
+- Desplegado en **Railway** con Postgres administrado. Las variables de producción (`DB_*`, `DB_SSL`, `JWT_SECRET`, `CORS_ORIGINS`, `SEED_ENABLED`) se configuran en el panel de Railway.
 - Para tener datos de prueba en la nube, ejecutar `mutation { executeSeed }` y entrar con los usuarios del seed (tabla de arriba).
 
 ### Quién hizo qué
 
-| Integrante | Módulos                                                                                                                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Santiago   | Estructura del proyecto, autenticación (registro, login, JWT, logout) y lista de usuarios                                                                                             |
-| Joshua     | Categorías, puntos de recolección (recomendador, CRUD, sello, entregas), direcciones, administración de usuarios (crear, modificar, eliminar, perfil) y pruebas de seguridad y schema |
-| María José | Recolecciones (**Módulo 1**), EcoPuntos, cupones y canjes, notificaciones y seed de demo                                                                                              |
+| Integrante | Módulos                                                                                                                                                                                                                                                                                                                                            |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Santiago   | Estructura del proyecto; autenticación (registro, login, JWT, logout); usuarios: lista, crear, modificar, eliminar y editar perfil (en paralelo con Joshua); pruebas e2e de usuarios y sesión; limpieza de los restos de 2FA y operaciones `User` y `UpdateProfile`; arreglo del merge que dejó `main` funcionando (PR #12); despliegue en Railway |
+| Joshua     | Categorías, puntos de recolección (recomendador, CRUD, sello, entregas), direcciones, administración de usuarios (en paralelo con Santiago), pruebas de seguridad y schema, README e informe de entrega                                                                                                                                            |
+| María José | Recolecciones (**Módulo 1**), EcoPuntos, cupones y canjes, notificaciones y seed de demo                                                                                                                                                                                                                                                           |
 
 ### Funcionalidades no alcanzadas
 
