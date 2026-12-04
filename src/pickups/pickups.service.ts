@@ -1,8 +1,8 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
-  NotImplementedException,
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
@@ -15,6 +15,7 @@ import {
 import { NotificationType } from '../notifications/enums/notification-type.enum.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { EcoPointsService } from '../rewards/eco-points.service.js';
+import { EcoPointTransactionType } from '../rewards/enums/rewards.enums.js';
 import { User } from '../users/entities/user.entity.js';
 import { ValidRoles } from '../users/enums/valid-roles.enum.js';
 import { UsersService } from '../users/users.service.js';
@@ -25,6 +26,7 @@ import {
   UpdatePickupInput,
   UpdatePickupStatusInput,
 } from './dto/pickup.inputs.js';
+import { PickupStatusLog } from './entities/pickup-status-log.entity.js';
 import { Pickup } from './entities/pickup.entity.js';
 import { PICKUP_TRANSITIONS, PickupStatus } from './enums/pickup.enums.js';
 
@@ -234,21 +236,116 @@ export class PickupsService {
     return removed;
   }
 
-  updateStatus(
-    _id: string,
-    _input: UpdatePickupStatusInput,
-    _actor: User,
+  async updateStatus(
+    id: string,
+    input: UpdatePickupStatusInput,
+    actor: User,
   ): Promise<Pickup> {
-    throw new NotImplementedException('pendiente: cambio de estado');
+    const pickup = await this.loadOrFail(id);
+    if (!this.isAdmin(actor) && pickup.operator?.id !== actor.id) {
+      throw new ForbiddenException(
+        'Solo el operador asignado puede actualizar esta recolección',
+      );
+    }
+    return this.changeStatus(pickup, input.status, actor, input.note);
   }
 
-  assignOperator(_id: string, _operatorId: string): Promise<Pickup> {
-    throw new NotImplementedException('pendiente: asignar operador');
+  async assignOperator(id: string, operatorId: string): Promise<Pickup> {
+    const pickup = await this.loadOrFail(id);
+    if (
+      pickup.status === PickupStatus.DELIVERED ||
+      pickup.status === PickupStatus.CANCELLED
+    ) {
+      throw new BadRequestException(
+        'No se puede asignar operador a una recolección finalizada',
+      );
+    }
+
+    const operator = await this.usersService.findOneOrFail(operatorId);
+    if (!operator.roles.includes(ValidRoles.operator)) {
+      throw new BadRequestException('El usuario no tiene rol operator');
+    }
+    if (!operator.isActive) {
+      throw new BadRequestException('El operador está inactivo');
+    }
+
+    await this.dataSource.transaction(async (m) => {
+      await m.update(Pickup, { id }, { operator: { id: operator.id } });
+      await this.notificationsService.notify(
+        {
+          userId: pickup.user.id,
+          type: NotificationType.PICKUP_STATUS,
+          title: 'Ya tienes reciclador asignado',
+          body: `${operator.fullName} hará tu recolección del ${pickup.scheduledDate}.`,
+          referenceId: id,
+        },
+        m,
+      );
+    });
+    return this.loadOrFail(id);
   }
 
   // dice si se puede pasar de un estado a otro
   canTransition(from: PickupStatus, to: PickupStatus): boolean {
     return PICKUP_TRANSITIONS[from].includes(to);
+  }
+
+  // unico lugar donde cambia el estado: valida, da puntos, guarda historial y notifica
+  private async changeStatus(
+    pickup: Pickup,
+    to: PickupStatus,
+    actor: User,
+    note?: string,
+  ): Promise<Pickup> {
+    if (!this.canTransition(pickup.status, to)) {
+      throw new BadRequestException(
+        `No se puede pasar de ${pickup.status} a ${to}`,
+      );
+    }
+
+    await this.dataSource.transaction(async (m) => {
+      const changes: { status: PickupStatus; pointsAwarded?: number } = {
+        status: to,
+      };
+
+      if (to === PickupStatus.DELIVERED) {
+        const points = pickup.items.reduce(
+          (sum, item) => sum + item.category.pointsReward,
+          0,
+        );
+        changes.pointsAwarded = points;
+        if (points > 0) {
+          const names = pickup.items.map((i) => i.category.name).join(', ');
+          await this.ecoPointsService.award(
+            {
+              userId: pickup.user.id,
+              amount: points,
+              type: EcoPointTransactionType.PICKUP,
+              description: `Recolección a domicilio · ${names}`,
+              referenceId: pickup.id,
+            },
+            m,
+          );
+        }
+      }
+
+      await m.update(Pickup, { id: pickup.id }, changes);
+      await m.save(
+        m.create(PickupStatusLog, {
+          pickup: { id: pickup.id },
+          status: to,
+          note: note ?? null,
+          changedBy: { id: actor.id },
+        }),
+      );
+      await this.notifyStatus(
+        Object.assign(new Pickup(), pickup, changes),
+        pickup.user.id,
+        m,
+      );
+    });
+
+    return this.loadOrFail(pickup.id);
   }
 
   private notifyStatus(pickup: Pickup, userId: string, m: EntityManager) {
