@@ -88,6 +88,8 @@ Ver la tabla del README del repo REST (mismos casos). Extra: si Apollo Sandbox n
 
 ## 📋 Entrega
 
+📄 **Informe del proyecto:** [docs/INFORME.md](./docs/INFORME.md) (también en PDF: [docs/INFORME.pdf](./docs/INFORME.pdf)).
+
 ### Despliegue
 
 - **API GraphQL:** https://2026-2-ecopunto-graphql-api-production.up.railway.app/graphql (abre Apollo Sandbox)
