@@ -1,11 +1,12 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import bcrypt from 'bcryptjs';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { User } from './entities/user.entity.js';
 import { ValidRoles } from './enums/valid-roles.enum.js';
 import { UsersService } from './users.service.js';
 
-/** 👤 Santiago — UsersService (lista de usuarios). */
+/** 👤 Santiago — UsersService: lista y administración de usuarios. */
 describe('UsersService', () => {
   let service: UsersService;
 
@@ -21,6 +22,32 @@ describe('UsersService', () => {
   const repo = {
     createQueryBuilder: vi.fn(() => qb),
     findOneBy: vi.fn(),
+    create: vi.fn((data: Partial<User>) => ({ ...data }) as User),
+    save: vi.fn((user: User) => Promise.resolve(user)),
+    increment: vi.fn(),
+  };
+
+  const admin = { id: 'admin-1', roles: [ValidRoles.admin] } as User;
+  const makeUser = (overrides: Partial<User> = {}) =>
+    ({
+      id: 'u1',
+      fullName: 'Camila Rodríguez',
+      email: 'camila@ecopunto.co',
+      phone: null,
+      roles: [ValidRoles.citizen],
+      isActive: true,
+      ...overrides,
+    }) as User;
+  const pgDuplicate = Object.assign(new Error('duplicate'), { code: '23505' });
+
+  /** Guarda la contraseña tal como llegó a save() (luego el service la borra del objeto). */
+  const captureSavedPassword = () => {
+    const captured: { password?: string } = {};
+    repo.save.mockImplementationOnce((user: User) => {
+      captured.password = user.password;
+      return Promise.resolve(user);
+    });
+    return captured;
   };
 
   beforeEach(async () => {
@@ -98,6 +125,181 @@ describe('UsersService', () => {
       await expect(service.findOneOrFail('x')).rejects.toThrow(
         NotFoundException,
       );
+    });
+  });
+
+  describe('create', () => {
+    it('guarda la contraseña hasheada y no la devuelve', async () => {
+      const saved = captureSavedPassword();
+      const res = await service.create({
+        fullName: 'Nuevo Operador',
+        email: 'nuevo@ecopunto.co',
+        password: 'Abc12345',
+        roles: [ValidRoles.operator],
+      });
+
+      expect(saved.password).not.toBe('Abc12345');
+      expect(bcrypt.compareSync('Abc12345', saved.password!)).toBe(true);
+      expect(res.password).toBeUndefined();
+      expect(res.roles).toEqual([ValidRoles.operator]);
+    });
+
+    it('correo repetido -> 400 con mensaje claro', async () => {
+      repo.save.mockRejectedValueOnce(pgDuplicate);
+      await expect(
+        service.create({
+          fullName: 'Otra Camila',
+          email: 'camila@ecopunto.co',
+          password: 'Abc12345',
+          roles: [ValidRoles.citizen],
+        }),
+      ).rejects.toThrow('Ya existe una cuenta con ese correo');
+    });
+
+    it('otros errores de la BD se propagan tal cual', async () => {
+      repo.save.mockRejectedValueOnce(new Error('se cayó la BD'));
+      await expect(
+        service.create({
+          fullName: 'Alguien',
+          email: 'a@a.co',
+          password: 'Abc12345',
+          roles: [ValidRoles.citizen],
+        }),
+      ).rejects.toThrow('se cayó la BD');
+    });
+  });
+
+  describe('update', () => {
+    it('cambia roles y cierra las sesiones del usuario', async () => {
+      repo.findOneBy.mockResolvedValue(makeUser());
+
+      const res = await service.update(
+        'u1',
+        { roles: [ValidRoles.citizen, ValidRoles.operator] },
+        admin,
+      );
+
+      expect(res.roles).toEqual([ValidRoles.citizen, ValidRoles.operator]);
+      expect(repo.increment).toHaveBeenCalledWith(
+        { id: 'u1' },
+        'tokenVersion',
+        1,
+      );
+    });
+
+    it('cambiar solo el nombre no cierra sesiones', async () => {
+      repo.findOneBy.mockResolvedValue(makeUser());
+
+      const res = await service.update('u1', { fullName: 'Camila R.' }, admin);
+
+      expect(res.fullName).toBe('Camila R.');
+      expect(repo.increment).not.toHaveBeenCalled();
+    });
+
+    it('una contraseña nueva se guarda hasheada y cierra sesiones', async () => {
+      repo.findOneBy.mockResolvedValue(makeUser());
+      const saved = captureSavedPassword();
+
+      const res = await service.update('u1', { password: 'Nueva1234' }, admin);
+
+      expect(bcrypt.compareSync('Nueva1234', saved.password!)).toBe(true);
+      expect(res.password).toBeUndefined();
+      expect(repo.increment).toHaveBeenCalled();
+    });
+
+    it('un admin no puede quitarse su propio rol admin', async () => {
+      repo.findOneBy.mockResolvedValue(
+        makeUser({ id: admin.id, roles: [ValidRoles.admin] }),
+      );
+
+      await expect(
+        service.update(admin.id, { roles: [ValidRoles.citizen] }, admin),
+      ).rejects.toThrow(BadRequestException);
+      expect(repo.save).not.toHaveBeenCalled();
+    });
+
+    it('un admin sí puede cambiar otros datos de su cuenta', async () => {
+      repo.findOneBy.mockResolvedValue(
+        makeUser({ id: admin.id, roles: [ValidRoles.admin] }),
+      );
+      const res = await service.update(admin.id, { fullName: 'Jefe' }, admin);
+      expect(res.fullName).toBe('Jefe');
+    });
+
+    it('404 si el usuario no existe', async () => {
+      repo.findOneBy.mockResolvedValue(null);
+      await expect(
+        service.update('x', { fullName: 'Nadie' }, admin),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('correo repetido al editar -> 400', async () => {
+      repo.findOneBy.mockResolvedValue(makeUser());
+      repo.save.mockRejectedValueOnce(pgDuplicate);
+      await expect(
+        service.update('u1', { email: 'admin@ecopunto.co' }, admin),
+      ).rejects.toThrow('Ya existe una cuenta con ese correo');
+    });
+  });
+
+  describe('remove', () => {
+    it('desactiva (soft delete) y cierra sus sesiones', async () => {
+      repo.findOneBy.mockResolvedValue(makeUser());
+
+      const res = await service.remove('u1', admin);
+
+      expect(res.isActive).toBe(false);
+      expect(repo.save).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'u1', isActive: false }),
+      );
+      expect(repo.increment).toHaveBeenCalledWith(
+        { id: 'u1' },
+        'tokenVersion',
+        1,
+      );
+    });
+
+    it('un admin no puede eliminarse a sí mismo', async () => {
+      await expect(service.remove(admin.id, admin)).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(repo.findOneBy).not.toHaveBeenCalled();
+    });
+
+    it('404 si el usuario no existe', async () => {
+      repo.findOneBy.mockResolvedValue(null);
+      await expect(service.remove('x', admin)).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('updateProfile', () => {
+    it('cambia nombre y teléfono, sin espacios sobrantes', async () => {
+      repo.findOneBy.mockResolvedValue(makeUser());
+
+      const res = await service.updateProfile(makeUser(), {
+        fullName: '  Camila Rodríguez P.  ',
+        phone: ' 3001234567 ',
+      });
+
+      expect(res.fullName).toBe('Camila Rodríguez P.');
+      expect(res.phone).toBe('3001234567');
+    });
+
+    it('un teléfono vacío lo borra', async () => {
+      repo.findOneBy.mockResolvedValue(makeUser({ phone: '3001234567' }));
+      const res = await service.updateProfile(makeUser(), { phone: '  ' });
+      expect(res.phone).toBeNull();
+    });
+
+    it('lo que no viene no se toca', async () => {
+      repo.findOneBy.mockResolvedValue(makeUser({ phone: '3001234567' }));
+      const res = await service.updateProfile(makeUser(), {});
+      expect(res).toMatchObject({
+        fullName: 'Camila Rodríguez',
+        phone: '3001234567',
+      });
     });
   });
 });
