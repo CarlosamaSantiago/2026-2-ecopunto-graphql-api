@@ -293,19 +293,60 @@ export const seedCamilaAddresses = [
   },
 ];
 
-/** TODO(María José): catálogo de recompensas (pantalla "Canjea tus puntos"). */
+// catalogo de cupones, stock null = ilimitado
 export const seedRewards = [
   {
+    title: 'Bolsa reutilizable EcoPunto',
+    description: 'Bolsa de tela para tus compras',
+    cost: 300,
+    icon: 'shopping-bag',
+    partner: 'EcoPunto',
+    stock: null,
+  },
+  {
     title: '10% en supermercado',
+    description: 'Descuento en tu próxima compra',
     cost: 500,
     icon: 'tag',
     partner: 'Supermercado aliado',
+    stock: 100,
   },
   {
     title: 'Café gratis aliado',
+    description: 'Un café americano o tinto en cafés aliados',
     cost: 800,
     icon: 'coffee',
     partner: 'Café aliado',
+    stock: 50,
   },
-  { title: 'Siembra un árbol', cost: 1500, icon: 'sprout', partner: 'DAGMA' },
+  {
+    title: '2x1 en cine',
+    description: 'Válido de lunes a jueves',
+    cost: 1200,
+    icon: 'ticket',
+    partner: 'Cine aliado',
+    stock: 30,
+  },
+  {
+    title: 'Siembra un árbol',
+    description: 'Sembramos un árbol nativo a tu nombre',
+    cost: 1500,
+    icon: 'sprout',
+    partner: 'DAGMA',
+    stock: null,
+  },
+  {
+    title: 'Planta nativa para tu casa',
+    description: 'Agotado: sirve para probar el caso "sin stock"',
+    cost: 400,
+    icon: 'leaf',
+    partner: 'Vivero aliado',
+    stock: 0,
+  },
 ];
+
+// bono inicial de camila, con la recoleccion entregada suma 1.250
+export const SEED_WELCOME_BONUS = 1150;
+
+// direccion de respaldo si camila no tiene direcciones
+export const SEED_FALLBACK_ADDRESS_LINE = 'Cl. 13 # 66-40, apto 502';
